@@ -34,11 +34,34 @@ o.rebind("SUPER + DOWN", "Next workspace", o.step_dynamic_workspace(1, false))
 o.rebind("SUPER + UP", "Previous workspace", o.step_dynamic_workspace(-1, false))
 o.rebind("SUPER + SHIFT + DOWN", "Move window to next workspace", o.step_dynamic_workspace(1, true))
 o.rebind("SUPER + SHIFT + UP", "Move window to previous workspace", o.step_dynamic_workspace(-1, true))
+o.rebind("SUPER + L", "Cycle workspace layout", o.cycle_workspace_layout(false))
+o.rebind("SUPER + ALT + L", "Cycle workspace layout back", o.cycle_workspace_layout(true))
+
+for workspace = 1, 10 do
+  local key = "code:" .. tostring(workspace + 9)
+  o.rebind("SUPER + " .. key, "Switch to dynamic workspace " .. workspace, o.focus_dynamic_workspace_index(workspace))
+  o.rebind("SUPER + SHIFT + " .. key, "Move window to dynamic workspace " .. workspace, o.move_dynamic_workspace_index(workspace, true))
+  o.rebind("SUPER + SHIFT + ALT + " .. key, "Move window silently to dynamic workspace " .. workspace, o.move_dynamic_workspace_index(workspace, false))
+end
 
 -- Open the searchable app list when Super is released on its own.
 o.bind("SUPER + Super_L", "Search apps", "omarchy-shell omarchy.dock apps", { release = true })
 o.bind("SUPER + Super_R", "Search apps", "omarchy-shell omarchy.dock apps", { release = true })
 
+-- Switch between windows across regular workspaces with Alt+Tab.
+dofile(os.getenv("HOME") .. "/.config/omarchy/plugins/io.github.pablo-merino.altswitch/altswitch.lua")
+
 -- Open or focus Herdr Desktop with the main terminal shortcut.
 o.rebind("SUPER + RETURN", "Herdr Desktop", { launch = "herdr-app", focus = "herdr-app" })
-o.window("^herdr-app$", { border_size = 0 })
+
+o.bind("CTRL + Page_Up", "Screenshot", "omarchy-capture-screenshot")
+
+-- Hyprland's portal registers Hex's action but does not assign its key.
+o.bind("SUPER + Page_Up", "Hold to dictate with Hex", hl.dsp.global("anomaly.hex:dictation-LOGO-Page_Up"))
+
+-- Open Files with Super+E.
+hl.unbind("SUPER + SHIFT + F")
+o.bind("SUPER + E", "File manager", { omarchy = "nautilus" })
+
+-- Pick a color with Super+Shift+C (replaces Hey Calendar).
+o.rebind("SUPER + SHIFT + C", "Color picker", "pkill hyprpicker || hyprpicker -a")

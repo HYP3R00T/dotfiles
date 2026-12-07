@@ -168,3 +168,203 @@ function o.step_dynamic_workspace(offset, move_window)
   o.bind_expressions[step] = string.format("o.step_dynamic_workspace(%d, %s)", offset, tostring(move_window))
   return step
 end
+
+function o.focus_dynamic_workspace_index(index)
+  local function jump()
+    local monitor = hl.get_active_monitor()
+    if not monitor then
+      return
+    end
+    local entries = workspace_list(monitor)
+    local target = entries[index]
+    if target then
+      focus(monitor, target)
+    end
+  end
+  o.bind_expressions[jump] = string.format("o.focus_dynamic_workspace_index(%d)", index)
+  return jump
+end
+
+function o.move_dynamic_workspace_index(index, follow)
+  local should_follow = follow ~= false
+  local function move()
+    local monitor = hl.get_active_monitor()
+    local workspace = monitor and monitor.active_workspace
+    if not monitor or not workspace or workspace.special then
+      return
+    end
+    local entries = workspace_list(monitor)
+    local target = entries[index]
+    local window = hl.get_active_window()
+    if not target or not window or window.pinned or not window.workspace
+      or window.workspace.id ~= workspace.id then
+      return
+    end
+    if target.slot and target.slot <= o.workspaces.slots then
+      o.workspaces.move_window(target.slot, should_follow)()
+    else
+      if should_follow then
+        hl.dispatch(hl.dsp.window.move({ workspace = target.key, window = "address:" .. window.address }))
+      else
+        hl.dispatch(hl.dsp.window.move({ workspace = target.key, window = "address:" .. window.address, follow = false }))
+      end
+    end
+  end
+  o.bind_expressions[move] = string.format("o.move_dynamic_workspace_index(%d, %s)", index, tostring(should_follow))
+  return move
+end
+
+local named_modes = {}
+local named_watching = false
+local named_cascade = 0
+local FLOATED_TAG = "omarchy-mode-floated"
+local WORKSPACE_TAG = "omarchy-floating-workspace"
+
+local function has_tag(window, target)
+  for _, tag in ipairs(window.tags or {}) do
+    if tag == target then
+      return true
+    end
+  end
+  return false
+end
+
+local function place_floating(window)
+  local monitor = window.monitor
+  if not monitor or not monitor.width then
+    return
+  end
+
+  local width = math.floor(monitor.width / monitor.scale)
+  local height = math.floor(monitor.height / monitor.scale)
+  if (monitor.transform or 0) % 2 == 1 then
+    width, height = height, width
+  end
+
+  local reserved = monitor.reserved or {}
+  width = width - (reserved.left or 0) - (reserved.right or 0)
+  height = height - (reserved.top or 0) - (reserved.bottom or 0)
+
+  hl.dispatch(hl.dsp.window.resize({
+    x = math.min(1100, math.floor(width * 0.64)),
+    y = math.min(760, math.floor(height * 0.68)),
+    relative = false,
+    window = window,
+  }))
+  hl.dispatch(hl.dsp.window.center({ window = window }))
+
+  named_cascade = (named_cascade + 1) % 5
+  hl.dispatch(hl.dsp.window.move({ x = named_cascade * 24 - 48, y = named_cascade * 24 - 48, relative = true, window = window }))
+end
+
+local function float_named_windows(windows)
+  local to_float = {}
+  for _, window in ipairs(windows) do
+    hl.dispatch(hl.dsp.window.tag({ tag = "+" .. WORKSPACE_TAG, window = window }))
+    if not window.floating and (window.fullscreen or 0) == 0 then
+      hl.dispatch(hl.dsp.window.tag({ tag = "+" .. FLOATED_TAG, window = window }))
+      to_float[#to_float + 1] = window
+    end
+  end
+  for _, window in ipairs(to_float) do
+    hl.dispatch(hl.dsp.window.float({ action = "on", window = window }))
+    place_floating(window)
+  end
+end
+
+local function tile_named_windows(windows)
+  for _, window in ipairs(windows) do
+    hl.dispatch(hl.dsp.window.tag({ tag = "-" .. WORKSPACE_TAG, window = window }))
+    if has_tag(window, FLOATED_TAG) and not window.pinned then
+      hl.dispatch(hl.dsp.window.tag({ tag = "-" .. FLOATED_TAG, window = window }))
+      hl.dispatch(hl.dsp.window.float({ action = "off", window = window }))
+    end
+  end
+end
+
+local function ensure_named_watch()
+  if named_watching then
+    return
+  end
+  named_watching = true
+
+  hl.on("window.open", function(window)
+    local ws = window.workspace
+    if ws and ws.id and ws.id < 0 and not ws.special and named_modes[ws.name] == "floating" then
+      float_named_windows({ window })
+    end
+  end)
+
+  hl.on("window.move_to_workspace", function(window, workspace)
+    if not workspace or not workspace.id or workspace.id >= 0 or workspace.special then
+      return
+    end
+    hl.timer(function()
+      if named_modes[workspace.name] == "floating" then
+        float_named_windows({ window })
+      else
+        tile_named_windows({ window })
+      end
+    end, { type = "oneshot", timeout = 1 })
+  end)
+end
+
+local function next_named_mode(current, back)
+  if back then
+    if current == "dwindle" then
+      return "floating"
+    elseif current == "floating" then
+      return "scrolling"
+    end
+    return "dwindle"
+  end
+
+  if current == "dwindle" then
+    return "scrolling"
+  elseif current == "scrolling" then
+    return "floating"
+  end
+  return "dwindle"
+end
+
+function o.cycle_workspace_layout(back)
+  local function cycle()
+    local monitor = hl.get_active_monitor()
+    local workspace = monitor and monitor.active_workspace
+    if not workspace or workspace.special then
+      return
+    end
+
+    if workspace.id and workspace.id >= 1 then
+      hl.exec_cmd(back and "omarchy-hyprland-workspace-layout-toggle back" or "omarchy-hyprland-workspace-layout-toggle")
+      return
+    end
+
+    -- Named dynamic workspaces have negative IDs, which omarchy-hyprland-workspace-layout-toggle
+    -- and workspace-modes.lua skip. Cycle dwindle -> scrolling -> floating directly here.
+    ensure_named_watch()
+    local current = named_modes[workspace.name] or workspace.tiled_layout or "dwindle"
+    local next_mode = next_named_mode(current, back)
+    named_modes[workspace.name] = next_mode
+
+    local windows = hl.get_workspace_windows("name:" .. workspace.name)
+    local i18n_key
+    if next_mode == "floating" then
+      float_named_windows(windows)
+      i18n_key = "layout.workspaceFloating"
+    else
+      if current == "floating" then
+        tile_named_windows(windows)
+      end
+      hl.workspace_rule({ workspace = "name:" .. workspace.name, layout = next_mode })
+      i18n_key = next_mode == "scrolling" and "layout.workspaceScrolling" or "layout.workspaceTiling"
+    end
+
+    hl.exec_cmd(string.format(
+      [[state="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/workspace-layout-notification"; last=""; [ -r "$state" ] && read -r last <"$state"; id=$(omarchy-notification-send -p -r "${last:-0}" -g 󱂬 "$(omarchy-i18n %s)") && [ -n "$id" ] && mkdir -p "$(dirname "$state")" && printf '%%s\n' "$id" >"$state"; omarchy-shell -q omarchy.workspaces refresh]],
+      i18n_key
+    ))
+  end
+  o.bind_expressions[cycle] = string.format("o.cycle_workspace_layout(%s)", tostring(back == true))
+  return cycle
+end
