@@ -64,3 +64,6 @@ hl.config({
 
 -- Fit the Omarchy banner at 13 pt. Match the tag so this also wins on Hyprland's tag recheck.
 o.window({ class = [[org\.omarchy\.terminal]], tag = "floating-window" }, { size = { 1000, 600 } })
+
+-- Open Nautilus (Files) floating and centered by default (toggle tiling anytime with SUPER + T).
+o.window("^org\\.gnome\\.Nautilus$", { tag = "+floating-window" })
