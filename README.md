@@ -20,6 +20,12 @@ The hosted installer creates or uses the same checkout. An existing checkout can
 curl -fsSL https://dotfiles.hyperoot.dev/setup.sh | bash -s -- wsl
 ```
 
+### Dynamic Workspaces on Omarchy
+
+Workstation setup installs [HyperShell Dynamic Workspaces](https://github.com/HYP3R00T/hypershell/tree/main/plugins/dynamic-workspaces) before deploying the Hyprland bindings and Omarchy bar settings. It uses `~/Projects/hypershell`, cloning the repository if needed; update an existing checkout yourself. The installer preserves locally modified plugin files and stops if they need reconciliation. Run setup again to update the installed plugin. The dry run only reports the installation step.
+
+The optional AltSwitch binding is loaded when its separate plugin is installed.
+
 ### Herdr Desktop on Omarchy
 
 The workstation profile restores the Carbon layout with the Linear Carbon dark theme, docked Files and Changes panels, keyboard settings, and Hyprland shortcut and border rule. Install Herdr Desktop separately, then select **Carbon** under **Settings → Look** on first launch. Herdr remembers the selection locally.

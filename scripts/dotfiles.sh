@@ -10,4 +10,7 @@ case "${1:-}" in
 esac
 
 ensure_mise
+if [[ "${1:-}" == apply ]]; then
+  install_workspace_plugin "$profile" "$@"
+fi
 run_mise_profile "$profile" dot "$@"

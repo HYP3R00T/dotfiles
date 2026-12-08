@@ -3,6 +3,29 @@ set -euo pipefail
 
 repo_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
+install_workspace_plugin() {
+  local profile="$1"
+  shift
+  [[ "$profile" == workstation && -f /usr/share/omarchy/default/hypr/omarchy.lua ]] || return 0
+  local checkout="$HOME/Projects/hypershell"
+  for arg in "$@"; do
+    if [[ "$arg" == --dry-run ]]; then
+      echo "Would install Dynamic Workspaces from $checkout before applying dotfiles."
+      return 0
+    fi
+  done
+  if [[ ! -e "$checkout" ]]; then
+    mkdir -p "$(dirname "$checkout")"
+    git clone https://github.com/HYP3R00T/hypershell.git "$checkout"
+  fi
+  local installer="$checkout/plugins/dynamic-workspaces/install"
+  if [[ ! -f "$installer" ]]; then
+    echo "Dynamic Workspaces installer missing at $installer; update the HyperShell checkout and retry." >&2
+    return 1
+  fi
+  bash "$installer"
+}
+
 ensure_mise() {
   if command -v mise >/dev/null; then
     mise_bin="$(command -v mise)"

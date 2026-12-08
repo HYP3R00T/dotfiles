@@ -35,6 +35,7 @@ fi
 source "$script_dir/scripts/mise.sh"
 
 ensure_mise
+install_workspace_plugin "$variant" "$@"
 if [[ "${1:-}" == --dotfiles-only ]]; then
   shift
   run_mise_profile "$variant" dot apply "$@"
