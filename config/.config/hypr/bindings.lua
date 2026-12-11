@@ -80,3 +80,7 @@ o.rebind("SUPER + SHIFT + C", "Color picker", "pkill hyprpicker || hyprpicker -a
 
 -- Toggle pin on a floating window so it follows workspace changes.
 o.bind("SUPER + P", "Pin floating window", hl.dsp.window.pin({ window = "active" }))
+
+-- Open the emoji picker with Super+. (replaces Super+Ctrl+E).
+hl.unbind("SUPER + CTRL + E")
+o.bind("SUPER + PERIOD", "Emojis", { panel = "omarchy.emojis" })
