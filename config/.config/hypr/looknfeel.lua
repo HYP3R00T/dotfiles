@@ -49,8 +49,8 @@
 -- https://wiki.hypr.land/Configuring/Layouts/Scrolling-Layout/
 hl.config({
   scrolling = {
-    -- Show one main column (90%) with a sliver of the next/previous window peeking at the edge.
-    column_width = 0.9,
+    -- Show one full-width column (100%) at a time.
+    column_width = 1.0,
   },
 })
 

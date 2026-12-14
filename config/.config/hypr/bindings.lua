@@ -51,17 +51,12 @@ else
   hl.exec_cmd("omarchy-notification-send 'Dynamic Workspaces is not installed' 'Run the HyperShell plugin installer.'")
 end
 
--- Open the searchable app list when Super is released on its own.
-o.bind("SUPER + Super_L", "Search apps", "omarchy-shell omarchy.dock apps", { release = true })
-o.bind("SUPER + Super_R", "Search apps", "omarchy-shell omarchy.dock apps", { release = true })
+-- Swap app list and Omarchy menu shortcuts; leave Super on its own unbound.
+o.rebind("SUPER + SPACE", "Apps", { ipc = "omarchy.dock.apps" })
+o.rebind("SUPER + ALT + SPACE", "Omarchy menu", { menu = "root" })
 
 -- Switch between windows across regular workspaces with Alt+Tab.
-local altswitch = os.getenv("HOME") .. "/.config/omarchy/plugins/io.github.pablo-merino.altswitch/altswitch.lua"
-local altswitch_file = io.open(altswitch, "r")
-if altswitch_file then
-  altswitch_file:close()
-  dofile(altswitch)
-end
+dofile(os.getenv("HOME") .. "/.config/omarchy/plugins/io.github.pablo-merino.altswitch/altswitch.lua")
 
 -- Open or focus Herdr Desktop with the main terminal shortcut.
 o.rebind("SUPER + RETURN", "Herdr Desktop", { launch = "herdr-app", focus = "herdr-app" })
