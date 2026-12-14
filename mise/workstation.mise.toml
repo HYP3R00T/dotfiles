@@ -104,7 +104,6 @@ exclude = ["/.config/herdr-app", "/.config/hypr", "/.config/omarchy"]
 # The setup script selects this environment on an Omarchy workstation.
 "~/.config/hypr/bindings.lua" = { mode = "copy", variants = [{ profile = "omarchy" }] }
 "~/.config/hypr/looknfeel.lua" = { mode = "copy", variants = [{ profile = "omarchy" }] }
-"~/.config/omarchy/shell.json" = { mode = "copy", permissions = "0600", variants = [{ profile = "omarchy" }] }
 
 # Herdr Desktop preferences and Carbon assets.
 "~/.config/herdr-core/config.toml" = { mode = "copy", variants = [{ profile = "omarchy" }] }
