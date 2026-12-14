@@ -54,6 +54,13 @@ hl.config({
   },
 })
 
+-- Keep adjacent scrolling windows outside the monitor edges.
+hl.config({
+  general = {
+    gaps_out = { top = 10, right = 0, bottom = 10, left = 0 },
+  },
+})
+
 -- Keep the pointer in place when focusing another window or workspace.
 hl.config({
   cursor = {

@@ -14,6 +14,10 @@ bash setup.sh workstation --dotfiles-only --dry-run
 
 Use `workstation`, `wsl`, or `devcontainer`. The default is `devcontainer`. Remove `--dry-run` to deploy the dotfiles. Run `bash setup.sh <profile>` for full bootstrap, which also installs native packages and tools, sets the profile's login shell, and configures Git identity.
 
+Setup runs without prompts. System packages and login-shell changes require root or passwordless privilege elevation; if access, downloads, or existing configuration prevent setup, it fails and reports the problem instead of asking for input. Review existing files before applying dotfiles.
+
+For VS Code Dev Containers, set the dotfiles repository to `https://github.com/HYP3R00T/dotfiles` and the install command to `setup.sh`. With no profile argument, setup selects `devcontainer`.
+
 The hosted installer creates or uses the same checkout. An existing checkout can be updated with Git before rerunning setup.
 
 ```bash
@@ -25,6 +29,8 @@ curl -fsSL https://dotfiles.hyperoot.dev/setup.sh | bash -s -- wsl
 Workstation setup installs [HyperShell Dynamic Workspaces](https://github.com/HYP3R00T/hypershell/tree/main/plugins/dynamic-workspaces) before deploying the Hyprland bindings. It uses `~/Projects/hypershell`, cloning the repository if needed; update an existing checkout yourself. The installer preserves locally modified plugin files and stops if they need reconciliation. Run setup again to update the installed plugin. The dry run only reports the installation step.
 
 The optional AltSwitch binding is loaded when its separate plugin is installed.
+
+On an Omarchy workstation, setup keeps the built-in dock visible at the bottom. Manage pinned applications with `omarchy dock pin <desktop-id>` and `omarchy dock unpin <desktop-id>`; setup preserves the existing pins.
 
 ### Herdr Desktop on Omarchy
 

@@ -7,6 +7,9 @@ minimum_release_age = "1h"
 [settings.aqua]
 github_attestations = false
 
+[settings.dotfiles]
+root = "{{ config_root }}/../config"
+
 [bootstrap.packages]
 "apk:curl" = "latest"
 "apk:git" = "latest"
@@ -29,9 +32,6 @@ github_attestations = false
 "~/.config/delta/catppuccin" = { url = "https://github.com/catppuccin/delta.git", ref = "main" }
 "~/.zsh/zsh-autosuggestions" = { url = "https://github.com/zsh-users/zsh-autosuggestions.git", ref = "master" }
 "~/.zsh/zsh-syntax-highlighting" = { url = "https://github.com/zsh-users/zsh-syntax-highlighting.git", ref = "master" }
-
-[bootstrap.user]
-login_shell = "/usr/bin/zsh"
 
 [tasks.bootstrap]
 description = "Configure user-level settings not covered by declarative bootstrap sections"
@@ -81,9 +81,6 @@ zoxide = "latest"
 [vars]
 dotfiles_checkout = "{{ config_root | dirname }}/config"
 dotfiles_profile = "{{ config_source }}"
-
-[settings.dotfiles]
-root = "{{ config_root }}/../config"
 
 [dotfile_groups.home]
 root = "."

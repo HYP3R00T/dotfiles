@@ -18,6 +18,8 @@ bash setup.sh workstation --dotfiles-only --dry-run
 
 Use `workstation`, `wsl`, or `devcontainer`. Omit the profile to use `devcontainer`. Remove `--dry-run` to deploy the dotfiles. To install the profile's tools and packages and apply its login-shell and Git settings, run `bash setup.sh <profile>`.
 
+Setup does not prompt. Installing system packages and changing the login shell require root or passwordless privilege elevation. Failures must be resolved before rerunning setup.
+
 You can also use the hosted installer. It clones to `~/Projects/dotfiles` if a checkout is absent.
 
 ```bash

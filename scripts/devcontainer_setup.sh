@@ -2,6 +2,9 @@
 set -euo pipefail
 
 repo_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-mise trust "$repo_dir/mise.toml"
-mise -C "$repo_dir" install
+# shellcheck source=scripts/mise.sh
+source "$repo_dir/scripts/mise.sh"
+ensure_mise
+"$mise_bin" trust "$repo_dir/mise.toml" </dev/null
+"$mise_bin" -C "$repo_dir" install </dev/null
 exec bash "$repo_dir/setup.sh" devcontainer
