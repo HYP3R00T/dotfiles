@@ -5,7 +5,7 @@ site_url = "https://dotfiles.hyperoot.dev"
 repo_name = "hyp3r00t/dotfiles"
 repo_url = "https://github.com/hyp3r00t/dotfiles"
 copyright = "Copyright &copy; 2026 Rajesh Das"
-nav = [{ Home = "index.md" }]
+nav = [{ Home = "index.md" }, { "Sync dotfiles" = "sync.md" }]
 
 [project.theme]
 language = "en"
