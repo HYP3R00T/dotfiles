@@ -26,30 +26,11 @@
 -- o.bind("SUPER + H", nil, "voxtype record toggle")
 -- o.bind("SUPER + PERIOD", nil, { panel = "omarchy.emojis" })
 
-local workspace_backend = os.getenv("HOME") .. "/.config/omarchy/plugins/hyperoot.workspaces/backend.lua"
-local workspace_file = io.open(workspace_backend, "r")
-if workspace_file then
-  workspace_file:close()
-  dofile(workspace_backend)
-
-  hl.unbind("SUPER + TAB")
-  hl.unbind("SUPER + SHIFT + TAB")
-  o.rebind("SUPER + DOWN", "Next workspace", o.step_dynamic_workspace(1, false))
-  o.rebind("SUPER + UP", "Previous workspace", o.step_dynamic_workspace(-1, false))
-  o.rebind("SUPER + SHIFT + DOWN", "Move window to next workspace", o.step_dynamic_workspace(1, true))
-  o.rebind("SUPER + SHIFT + UP", "Move window to previous workspace", o.step_dynamic_workspace(-1, true))
-  o.rebind("SUPER + L", "Cycle workspace layout", o.cycle_workspace_layout(false))
-  o.rebind("SUPER + ALT + L", "Cycle workspace layout back", o.cycle_workspace_layout(true))
-
-  for workspace = 1, 10 do
-    local key = "code:" .. tostring(workspace + 9)
-    o.rebind("SUPER + " .. key, "Switch to dynamic workspace " .. workspace, o.focus_dynamic_workspace_index(workspace))
-    o.rebind("SUPER + SHIFT + " .. key, "Move window to dynamic workspace " .. workspace, o.move_dynamic_workspace_index(workspace, true))
-    o.rebind("SUPER + SHIFT + ALT + " .. key, "Move window silently to dynamic workspace " .. workspace, o.move_dynamic_workspace_index(workspace, false))
-  end
-else
-  hl.exec_cmd("omarchy-notification-send 'Dynamic Workspaces is not installed' 'Run the HyperShell plugin installer.'")
-end
+-- Personal arrow navigation uses Hyprland workspace and window dispatchers.
+o.rebind("SUPER + UP", "Previous workspace", hl.dsp.focus({ workspace = "m-1" }))
+o.rebind("SUPER + DOWN", "Next workspace", hl.dsp.focus({ workspace = "m+1" }))
+o.rebind("SUPER + SHIFT + UP", "Move window to previous workspace", hl.dsp.window.move({ workspace = "m-1" }))
+o.rebind("SUPER + SHIFT + DOWN", "Move window to next workspace", hl.dsp.window.move({ workspace = "m+1" }))
 
 -- Swap app list and Omarchy menu shortcuts; leave Super on its own unbound.
 o.rebind("SUPER + SPACE", "Apps", { ipc = "omarchy.dock.apps" })
