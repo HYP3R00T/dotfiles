@@ -1,46 +1,18 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-export CI=1 GIT_TERMINAL_PROMPT=0 DEBIAN_FRONTEND=noninteractive
+export CI=1 GIT_TERMINAL_PROMPT=0
 export GIT_ASKPASS=/bin/false SSH_ASKPASS=/bin/false SUDO_ASKPASS=/bin/false
 
 repo_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-install_workspace_plugin() {
-  local profile="$1"
+run_variant_hook() {
+  local profile="$1" arg
   shift
-  [[ "$profile" == workstation && -f /usr/share/omarchy/default/hypr/omarchy.lua ]] || return 0
-  local checkout="$HOME/Projects/hypershell"
   for arg in "$@"; do
-    if [[ "$arg" == --dry-run ]]; then
-      echo "Would install Dynamic Workspaces from $checkout before applying dotfiles."
-      return 0
-    fi
+    [[ "$arg" != --dry-run ]] || return 0
   done
-  if [[ ! -e "$checkout" ]]; then
-    mkdir -p "$(dirname "$checkout")"
-    git clone https://github.com/HYP3R00T/hypershell.git "$checkout" </dev/null
-  fi
-  local installer="$checkout/plugins/dynamic-workspaces/install"
-  if [[ ! -f "$installer" ]]; then
-    echo "Dynamic Workspaces installer missing at $installer; update the HyperShell checkout and retry." >&2
-    return 1
-  fi
-  bash "$installer" </dev/null
-}
-
-configure_omarchy_dock() {
-  local profile="$1"
-  shift
-  [[ "$profile" == workstation && -f /usr/share/omarchy/default/hypr/omarchy.lua ]] || return 0
-  for arg in "$@"; do
-    if [[ "$arg" == --dry-run ]]; then
-      echo "Would set the Omarchy dock to always appear at the bottom."
-      return 0
-    fi
-  done
-  omarchy dock position bottom </dev/null
-  omarchy dock visibility always </dev/null
+  bash "$repo_dir/scripts/variants/$profile.sh" "$@" </dev/null
 }
 
 configure_login_shell() {
@@ -88,13 +60,13 @@ run_mise_profile() {
   shift
 
   local mise_dir="$repo_dir/mise"
-  local config="$profile.mise.toml"
+  local config="mise.$profile.toml"
   local -a env_args=()
   if [[ "$profile" == workstation && -f /usr/share/omarchy/default/hypr/omarchy.lua ]]; then
     env_args=(-E omarchy)
   fi
 
   "$mise_bin" trust "$mise_dir/$config" </dev/null
-  env -u MISE_ENV MISE_OVERRIDE_CONFIG_FILENAMES="$config" \
+  env -u MISE_ENV MISE_OVERRIDE_CONFIG_FILENAMES="$config" DEBIAN_FRONTEND=noninteractive \
     "$mise_bin" -C "$mise_dir" "${env_args[@]}" "$@" </dev/null
 }

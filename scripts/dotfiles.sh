@@ -2,8 +2,8 @@
 set -euo pipefail
 exec </dev/null
 
-# shellcheck source=scripts/mise.sh
-source "$(dirname "${BASH_SOURCE[0]}")/mise.sh"
+# shellcheck source=scripts/common.sh
+source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 
 profile=workstation
 case "${1:-}" in
@@ -12,15 +12,14 @@ esac
 
 ensure_mise
 if [[ "${1:-}" == apply ]]; then
-  install_workspace_plugin "$profile" "$@"
   shift
-  run_mise_profile "$profile" dot apply --yes "$@"
   full_apply=true
   for arg in "$@"; do
     [[ "$arg" == -* ]] || full_apply=false
   done
+  run_mise_profile "$profile" dot apply --yes "$@"
   if "$full_apply"; then
-    configure_omarchy_dock "$profile" "$@"
+    run_variant_hook "$profile" "$@"
   fi
 else
   run_mise_profile "$profile" dot "$@"

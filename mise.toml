@@ -16,7 +16,7 @@ use_git_credentials = true
 _.file = ".env"  # for sensitive data
 
 [hooks]
-enter = "bash ./scripts/enter_project.sh"
+enter = "bash ./bin/enter-project.sh"
 
 [tasks.docs]
 run = "uvx zensical serve"

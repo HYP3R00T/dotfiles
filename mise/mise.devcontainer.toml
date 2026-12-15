@@ -61,7 +61,7 @@ dotfiles_profile = "{{ config_source }}"
 [dotfile_groups.home]
 root = "."
 mode = "copy"
-exclude = ["/.config/hypr", "/.config/omarchy"]
+exclude = ["/.config/ghostty", "/.config/herdr", "/.config/herdr-app", "/.config/herdr-core", "/.config/hypr", "/.config/omarchy", "/.config/zed"]
 
 [dotfile_groups.home.entries]
 "~/.config/mise/conf.d/dotfiles.toml" = { source = ".config/mise/conf.d/dotfiles.toml.tera", mode = "template" }
@@ -71,5 +71,3 @@ exclude = ["/.config/hypr", "/.config/omarchy"]
 "~/.config/starship.toml" = { mode = "copy" }
 "~/.config/atuin/config.toml" = { mode = "copy", permissions = "0600" }
 "~/.config/atuin/themes/catppuccin-mocha-mauve.toml" = { mode = "copy", permissions = "0600" }
-"~/.config/zed/keymap.json" = { mode = "copy" }
-"~/.config/zed/settings.json" = { mode = "copy", permissions = "0600" }
